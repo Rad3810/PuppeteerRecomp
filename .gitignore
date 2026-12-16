@@ -30,3 +30,8 @@
 
 # Generated HLE source
 /src/gen/
+
+
+# Build directories
+/build/
+/build-*/
