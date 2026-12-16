@@ -1,0 +1,18 @@
+# Automatically detect text files
+* text=auto
+
+# C/C++ source files: LF
+*.c text eol=lf
+*.h text eol=lf
+*.cpp text eol=lf
+*.hpp text eol=lf
+
+# CMake and documentation: LF
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+*.md text eol=lf
+
+# Windows scripts: CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
