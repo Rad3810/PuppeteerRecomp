@@ -1,0 +1,32 @@
+﻿# Build directories
+/build/
+/build_old/
+/cmake-build-*/
+
+# Original game files
+/EBOOT.ELF
+*.pkg
+*.rap
+
+# Generated game-specific code and analysis
+/recompiled/
+/spu/
+/spu_extra/
+/analysis/
+
+# Local PM files
+/pm_wid0.bin
+/pm_wid0_a00.elf
+
+# Logs and temporary files
+*.log
+*.tmp
+*.dmp
+
+# IDE files
+.vs/
+.vscode/
+.idea/
+
+# Generated HLE source
+/src/gen/
