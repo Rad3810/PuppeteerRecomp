@@ -1,0 +1,28 @@
+name: Research finding
+description: Share disassembly analysis, function identification, NID research or SPU findings.
+labels: ["research"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Include enough context and evidence for others to check the finding.
+        Name addresses, function names and counts; never paste game code,
+        game data or extracted assets.
+  - type: textarea
+    id: finding
+    attributes:
+      label: Finding
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and how to check it
+      description: Tools, versions and steps someone else can repeat.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Game region and version the finding applies to
+      placeholder: e.g. region and update version

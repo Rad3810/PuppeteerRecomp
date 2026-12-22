@@ -1,0 +1,5 @@
+# Code owners are asked for a review on every pull request that touches
+# the paths they own. See
+# https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+* @Rad3810 @undecuple

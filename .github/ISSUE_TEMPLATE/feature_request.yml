@@ -1,0 +1,31 @@
+name: Feature or change proposal
+description: Propose a feature or a significant change before working on it.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        CONTRIBUTING.md asks for an issue before significant changes, so the
+        approach can be agreed first.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or goal
+      description: What is missing or wrong, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: What you would change, and roughly where in the code.
+    validations:
+      required: true
+  - type: textarea
+    id: testing
+    attributes:
+      label: How it would be tested
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
