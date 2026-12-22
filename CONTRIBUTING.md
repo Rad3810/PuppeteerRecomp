@@ -48,6 +48,8 @@ For experimental implementations, explain what is implemented, what remains inco
 
 ## Reporting Issues
 
+Use the issue templates for bug reports, proposals and research findings. Report security problems privately, as [SECURITY.md](SECURITY.md) describes, not in a public issue.
+
 When reporting a bug, please include:
 
 - A clear description of the problem.

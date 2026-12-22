@@ -1,0 +1,69 @@
+name: Bug report
+description: Something builds, runs or behaves wrongly.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Never attach game files, executables, firmware,
+        keys or extracted assets. Logs and short excerpts of console output are fine.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: A clear description of the problem, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Configure with ...
+        2. Build with ...
+        3. Run ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output or logs
+      description: The relevant part only. It is shown as plain text.
+      render: text
+  - type: input
+    id: commit
+    attributes:
+      label: PuppeteerRecomp commit
+      placeholder: e.g. 4c1452f
+    validations:
+      required: true
+  - type: input
+    id: sdk
+    attributes:
+      label: PS3Recomp SDK version or commit
+      placeholder: e.g. v0.20.0
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, compiler and version, CMake and Ninja versions.
+      placeholder: |
+        OS: Windows 11
+        Compiler: MSYS2 UCRT64 GCC 15.1
+        CMake: 3.31
+    validations:
+      required: true
+  - type: textarea
+    id: spurs
+    attributes:
+      label: SPURS, SPU or synchronization details
+      description: For problems in those areas, the task, queue, event flag and execution information you have.
+  - type: checkboxes
+    id: no-game-files
+    attributes:
+      label: Game files
+      options:
+        - label: This report contains no game files, executables, firmware, keys or extracted assets.
+          required: true
