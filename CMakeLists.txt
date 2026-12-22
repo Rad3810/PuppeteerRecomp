@@ -209,6 +209,54 @@ if(PORT_ENABLE_SPU)
     endif()
 endif()
 
+# ---------------------------------------------------------------------------
+# SPU registration entry point
+# ---------------------------------------------------------------------------
+# main.cpp calls puppeteer_spu_register_all() only when a workload table built
+# into this target defines it; tools/build_spu_workloads.py writes it when run
+# with --register-fn puppeteer_spu_register_all. With no SPU lift yet, with
+# PORT_ENABLE_SPU=OFF, or with a table generated under another name (the
+# PORT_SPU_INPUTS route uses the generator's default, spu_register_all, and
+# registers from a constructor instead), there is nothing to call, and an
+# unconditional call would be an undefined reference at link time.
+set(PORT_SPU_REGISTER_FN puppeteer_spu_register_all)
+set(PORT_SPU_REGISTER_SOURCE "")
+foreach(src IN LISTS SPU_SOURCES)
+    get_filename_component(src_name "${src}" NAME)
+    if(src_name MATCHES "^spu_workloads(_extra)?\\.c$" AND EXISTS "${src}")
+        # Read at configure time, so re-run CMake when a table is regenerated
+        # under another name or option.
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${src}")
+        # A definition line as the generator writes it:
+        #   void puppeteer_spu_register_all(void)
+        # with "()" and a "{" or comment after it also accepted; a line with a
+        # ";" after the parameters is a declaration and is not.
+        file(STRINGS "${src}" src_hit REGEX
+             "^[ \t]*void[ \t]+${PORT_SPU_REGISTER_FN}[ \t]*\\([ \t]*(void)?[ \t]*\\)[ \t]*({.*|/[*/][^;]*)?$")
+        if(src_hit)
+            set(PORT_SPU_REGISTER_SOURCE "${src}")
+            break()
+        endif()
+        file(STRINGS "${src}" src_named REGEX "${PORT_SPU_REGISTER_FN}([^A-Za-z0-9_]|$)")
+        if(src_named)
+            message(WARNING
+                "${src} names ${PORT_SPU_REGISTER_FN} but has no definition line "
+                "this CMakeLists recognises (\"void ${PORT_SPU_REGISTER_FN}(void)\" "
+                "at the start of a line), so main.cpp will not call it. If it "
+                "is defined there, put the definition in that form.")
+        endif()
+    endif()
+endforeach()
+if(PORT_SPU_REGISTER_SOURCE)
+    message(STATUS "SPU register:    ${PORT_SPU_REGISTER_FN} (${PORT_SPU_REGISTER_SOURCE})")
+    # On main.cpp alone: a target-wide definition would change the compile
+    # command of every lifted PPU TU and rebuild them all.
+    set_property(SOURCE main.cpp APPEND PROPERTY
+        COMPILE_DEFINITIONS PUPPETEER_HAS_SPU_REGISTER=1)
+else()
+    message(STATUS "SPU register:    none (no table here defines ${PORT_SPU_REGISTER_FN})")
+endif()
+
 add_executable(${PROJECT_NAME}
     main.cpp
     stubs.cpp
