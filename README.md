@@ -83,6 +83,15 @@ Users must provide their own legally obtained copy of the game.
 
 All trademarks and copyrights belong to their respective owners.
 
+## License
+
+The source code in this repository is released under the [MIT License](LICENSE).
+Parts of it started from the PS3Recomp SDK's project template, which is also MIT
+licensed; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+The license covers this repository's code only. It grants no rights to the game,
+its executables, firmware or assets, which are not included.
+
 ## Acknowledgements
 
 Thanks to the developers and contributors working on PlayStation 3 reverse engineering, static recompilation, SPU research and related open-source projects.
