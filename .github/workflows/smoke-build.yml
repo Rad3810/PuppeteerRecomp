@@ -1,0 +1,81 @@
+# Builds PuppeteerRecomp against the PS3Recomp SDK's synthetic smoke title and
+# boots it through this project's runner. No game files are involved: the SDK
+# generates a small PPU ELF and a matching ppu_recomp.h, and stages them with
+# its hand-written lifted source as a RECOMP_DIR, the same way its own CI
+# checks its project template. Exit 0 and the marker lines below are the smoke
+# title's own verdict, so a build that links but boots nothing cannot pass.
+name: Smoke build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The SDK version CONTRIBUTING.md names (tag v0.20.0), pinned by commit
+  # because a tag can move. Change both together.
+  PS3RECOMP_REF: d81c393ee72db80ef89aa4464b23c466edda44b0
+
+jobs:
+  linux-clang:
+    name: Linux x64 (clang, smoke title)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Third-party SDK code builds and runs below; leave no token behind.
+          persist-credentials: false
+
+      - name: Check out the PS3Recomp SDK
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: sp00nznet/ps3recomp
+          ref: ${{ env.PS3RECOMP_REF }}
+          path: ps3recomp
+          persist-credentials: false
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          # SDL2: the SDK's cellPad and cellAudio backends off Windows; its
+          # configure stops without it.
+          sudo apt-get install -y ninja-build clang libsdl2-dev
+
+      - name: Build the SDK's smoke lift
+        env:
+          CC: clang
+          CXX: clang++
+        run: |
+          cmake -S ps3recomp -B build-sdk -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-sdk --target ps3recomp_smoke_lift
+          test -f build-sdk/smoke/lift/ppu_recomp.h
+          test -f build-sdk/smoke/smoke.elf
+
+      - name: Configure and build PuppeteerRecomp
+        env:
+          CC: clang
+          CXX: clang++
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DPS3RECOMP_DIR="$PWD/ps3recomp" \
+            -DRECOMP_DIR="$PWD/build-sdk/smoke/lift"
+          cmake --build build
+
+      - name: Boot the smoke title through the runner
+        run: |
+          # pipefail, or tee would hide the runner's exit status, which is the
+          # smoke title's verdict.
+          set -eo pipefail
+          timeout 120 ./build/PuppeteerRecomp build-sdk/smoke/smoke.elf 2>&1 | tee smoke.log
+          grep -q "=== ps3recomp game runner ===" smoke.log
+          grep -q "\[smoke\] OK: all 11 markers, in order" smoke.log
+          grep -q "\[smoke\] PASS" smoke.log

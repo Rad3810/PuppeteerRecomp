@@ -78,6 +78,37 @@ After a successful build, the executable will be located at:
 build/PuppeteerRecomp.exe
 ```
 
+## Checking the build without the game (Linux)
+
+The SDK can generate a small synthetic PPU program, its `ppu_recomp.h` and a
+matching lifted source. Building this project against it, and booting it, checks
+that the project still configures, compiles, links and runs against the SDK,
+without any game files. CI runs the same steps (`.github/workflows/smoke-build.yml`).
+
+Requirements: CMake, Ninja, clang, Python 3 and the SDL2 development files (Debian and
+Ubuntu: `libsdl2-dev`), which the SDK needs off Windows. Run the commands from this repository's
+directory; the SDK is cloned beside it.
+
+```sh
+git clone --branch v0.20.0 https://github.com/sp00nznet/ps3recomp.git ../ps3recomp
+export CC=clang CXX=clang++
+
+# The SDK's smoke title: build-sdk/smoke/smoke.elf and build-sdk/smoke/lift/
+cmake -S ../ps3recomp -B build-sdk -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build-sdk --target ps3recomp_smoke_lift
+
+# This project, with the smoke lift as its RECOMP_DIR
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DPS3RECOMP_DIR="$PWD/../ps3recomp" \
+  -DRECOMP_DIR="$PWD/build-sdk/smoke/lift"
+cmake --build build
+
+./build/PuppeteerRecomp build-sdk/smoke/smoke.elf
+```
+
+A good run exits 0 and prints `[smoke] OK: all 11 markers, in order` and
+`[smoke] PASS`.
+
 ## Troubleshooting
 
 ### CMake cache refers to another directory
