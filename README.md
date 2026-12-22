@@ -95,3 +95,5 @@ its executables, firmware or assets, which are not included.
 Thanks to the developers and contributors working on PlayStation 3 reverse engineering, static recompilation, SPU research and related open-source projects.
 
 Special thanks to everyone contributing knowledge, research and code to make this project possible.
+
+The people who have contributed to this repository are listed in [CONTRIBUTORS.md](CONTRIBUTORS.md).
