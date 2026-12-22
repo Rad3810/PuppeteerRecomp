@@ -25,14 +25,12 @@
  *
  * This builds on Windows, macOS and Linux. CI builds and runs it against the
  * boot smoke title on the last two, and compile-checks it against clang-cl on
- * the first (tools/check_ppu_scaffold.py). idk
+ * the first (tools/check_ppu_scaffold.py).
  */
 
 /* The lifter's generated header, which declares ppu_context and the function
  * table. It comes first: everything below is written against that struct. */
 #include "ppu_recomp.h"
-
-///idk
 
 /* The Win32 names -- Sleep, GetTickCount64, CreateThread, InterlockedIncrement,
  * VirtualAlloc, the scalar typedefs -- from one place. On Windows this is a

@@ -1,5 +1,6 @@
-﻿# Build directories
+# Build directories
 /build/
+/build-*/
 /build_old/
 /cmake-build-*/
 
@@ -30,8 +31,3 @@
 
 # Generated HLE source
 /src/gen/
-
-
-# Build directories
-/build/
-/build-*/
