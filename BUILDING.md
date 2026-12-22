@@ -1,4 +1,3 @@
-﻿
 # Building PuppeteerRecomp
 
 This guide explains how to configure and build PuppeteerRecomp on Windows using CMake, Ninja, and GCC.

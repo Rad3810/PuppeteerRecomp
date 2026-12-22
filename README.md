@@ -69,9 +69,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
 
 ## Building
 
-Build instructions and dependencies will be documented as the development environment and build process are finalized.
-
-The project uses CMake and Ninja for its build system.
+The project uses CMake and Ninja, and builds against the PS3Recomp SDK. See [BUILDING.md](BUILDING.md) for the requirements and steps.
 
 ## Legal Notice
 
