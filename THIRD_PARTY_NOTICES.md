@@ -4,7 +4,9 @@
 
 `main.cpp`, `stubs.cpp` and `CMakeLists.txt` started from the project template
 (`templates/project/`) of the PS3Recomp SDK, <https://github.com/sp00nznet/ps3recomp>,
-and have been changed since. The SDK itself is not part of this repository. Its
+and have been changed since. `guest_arena.h`, `port_extension.h`, `port_extension.cpp`
+and `cmake/PortExtensions.cmake` are copied unchanged from the same template at
+v0.20.0. The SDK itself is not part of this repository. Its
 licence notice is kept here as the MIT License requires:
 
 ```text
