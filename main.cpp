@@ -324,7 +324,28 @@ static bool alloc_guest_vm(void)
 {
 #ifdef _WIN32
     AddVectoredExceptionHandler(1, vm_commit_veh);
-    vm_base = (uint8_t*)VirtualAlloc(NULL, VM_SIZE, MEM_RESERVE, PAGE_READWRITE);
+    /* 4 GB aligned, as on POSIX (see guest_arena.h): the HLE recovers guest
+     * addresses by truncating host pointers to 32 bits (GUEST_EA), which only
+     * works while the low 32 bits of vm_base are zero. A plain reservation is
+     * only 64 KB aligned, and when it is not 4 GB aligned nothing crashes:
+     * those reads and writes go to another guest address. Windows cannot release part
+     * of a reservation, so do what vm_init() does (runtime/memory/vm.h):
+     * reserve enough to hold an aligned window, note where it falls, release
+     * the lot and reserve exactly there. Another allocation could take that
+     * address in between, hence the retries. */
+    for (int attempt = 0; attempt < 8 && !vm_base; attempt++) {
+        uint8_t* probe = (uint8_t*)VirtualAlloc(NULL, (SIZE_T)(VM_SIZE + 0x100000000ull),
+                                                MEM_RESERVE, PAGE_NOACCESS);
+        if (!probe) break;
+        uintptr_t aligned = ((uintptr_t)probe + 0xFFFFFFFFull) & ~(uintptr_t)0xFFFFFFFFull;
+        VirtualFree(probe, 0, MEM_RELEASE);
+        vm_base = (uint8_t*)VirtualAlloc((void*)aligned, VM_SIZE, MEM_RESERVE, PAGE_READWRITE);
+    }
+    if (vm_base && ((uintptr_t)vm_base & 0xFFFFFFFFu)) {
+        fprintf(stderr, "guest arena at %p is not 4 GB aligned\n", (void*)vm_base);
+        VirtualFree(vm_base, 0, MEM_RELEASE);
+        vm_base = nullptr;
+    }
     ppu_vm_size = 0;              /* the whole space is backed; no OOB guard needed */
 #else
     /* No vectored exception handlers off Windows, so the arena is mapped up
