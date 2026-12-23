@@ -77,6 +77,35 @@ After a successful build, the executable will be located at:
 build/PuppeteerRecomp.exe
 ```
 
+## Runner options
+
+These change how the runner behaves without changing its default build.
+
+- **`GCM_FIFO_KICK=0`** (environment variable, read once, on first use): the frame clock
+  goes back to a plain 4 ms sleep instead of waiting on the RSX FIFO kick event. The
+  kick wait is the default; set this to compare the two when testing.
+
+  ```powershell
+  $env:GCM_FIFO_KICK = "0"
+  .\build\PuppeteerRecomp.exe path\to\EBOOT.elf
+  ```
+
+- **`-DPS3RECOMP_RSX_VULKAN=ON`** (CMake, off by default): builds the SDK's Vulkan RSX
+  backend, and on Linux the runner presents through it. It needs the Vulkan headers
+  (`libvulkan-dev` on Debian and Ubuntu, the LunarG SDK on Windows); configure stops if
+  they are missing. The Windows runner always uses D3D12, so there the option only
+  builds a backend it never calls.
+- **`-DPORT_EXTENSIONS="a.cmake;b.cmake"`** (CMake, empty by default): build
+  extensions, kept outside this tree, that add sources to the game target and
+  register callbacks through `port_extension.h` (see `cmake/PortExtensions.cmake`).
+  With none, the build is unchanged.
+
+Closing the game window quits the game the way the console's Quit Game does. The
+exit request goes to every system callback the game has registered, and the game has
+3 seconds to end the process itself (`PS3_QUIT_GRACE_MS` sets another wait, in
+milliseconds). If it hasn't, a save still being written gets up to 10 seconds more to
+finish, and the runner then ends the process with status 0.
+
 ## Checking the build without the game (Linux)
 
 The SDK can generate a small synthetic PPU program, its `ppu_recomp.h` and a
